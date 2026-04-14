@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RegEx</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            padding: 20px;
+        }
+        input, button {
+            display: block;
+            margin: 10px 0;
+            padding: 5px;
+        }
+    </style>
+</head>
+<body>
+
+    <input type="text" id="data" placeholder="DD-MM-YYYY">
+    <input type="text" id="validatePLZip" placeholder="Kod pocztowy">
+    <input type="text" id="hex" placeholder="Kolor HEX">
+    <input type="text" id="ekstrakcja" placeholder="Email">
+
+    // PROJEKT
+    <input type="text" id="password" placeholder="Hasło">
+    <input type="text" id="phone" placeholder="Telefon">
+    <input type="text" id="cenzura" placeholder="Tekst do cenzury">
+
+    <button onclick="run()">Sprawdź</button>
+
+    <script>
+
+        // 1 DATA
+        function data(code){
+            const regex = /^\d{2}-\d{2}-\d{4}$/;
+            return regex.test(code);
+        }
+
+        // 2 KOD POCZTOWY
+        function validatePLZip(code) {
+            const regex = /^\d{2}-\d{3}$/;
+            return regex.test(code);
+        }
+        
+        // 3 HEX
+        function hex(code) {
+            const regex = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+            return regex.test(code);
+        }
+        
+        // 4 EMAIL (username)
+        function ekstrakcja(code) {
+            const regex = /^([a-zA-Z0-9._]+)@/;
+            const match = code.match(regex);
+            return match ? match[1] : null;
+        }
+
+        // ===== PROJEKT =====
+
+        // 1 SILNE HASŁO
+        function strongPassword(pass) {
+            /*
+            (?=.*[a-z]) -> min 1 mała litera
+            (?=.*[A-Z]) -> min 1 duża litera
+            (?=.*\d) -> min 1 cyfra
+            (?=.*[@$!%*?&]) -> znak specjalny
+            .{8,} -> min 8 znaków
+            */
+            const regex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&]).{8,}$/;
+            return regex.test(pass);
+        }
+
+        // 2 TELEFON
+        function phoneNumber(num) {
+            /*
+            Obsługuje:
+            123456789
+            123-456-789
+            +48 123 456 789
+            */
+            const regex = /^(\+48\s?)?(\d{3}[-\s]?){2}\d{3}$/;
+            return regex.test(num);
+        }
+
+        // 3 CENZURA
+        function censor(text) {
+            // /i = ignoruje wielkość liter
+            // /g = wszystkie wystąpienia
+            return text.replace(/regex/gi, "[ZAKRYTO]");
+        }
+
+        // 4 PARSOWANIE LOGÓW
+        function parseLog(log) {
+            /*
+            (ERROR) -> typ błędu
+            \[(\d{4}-\d{2}-\d{2})\] -> data
+            */
+            const regex = /^(ERROR|INFO|WARN)\s\[(\d{4}-\d{2}-\d{2})\]/;
+            const match = log.match(regex);
+
+            if (match) {
+                return {
+                    type: match[1],
+                    date: match[2]
+                };
+            }
+            return null;
+        }
+
+        function run() {
+            console.log("Data:", data(document.getElementById("data").value));
+            console.log("ZIP:", validatePLZip(document.getElementById("validatePLZip").value));
+            console.log("HEX:", hex(document.getElementById("hex").value));
+            console.log("User:", ekstrakcja(document.getElementById("ekstrakcja").value));
+
+            console.log("Hasło:", strongPassword(document.getElementById("password").value));
+            console.log("Telefon:", phoneNumber(document.getElementById("phone").value));
+            console.log("Cenzura:", censor(document.getElementById("cenzura").value));
+
+            console.log("Log:", parseLog("ERROR [2023-10-12]: Próba logowania nieudana"));
+        }
+
+    </script>
+
+</body>
+</html>
